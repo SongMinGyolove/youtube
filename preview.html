@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>명언 유튜브 숏츠 - 프리뷰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow: hidden;
+    }
+
+    .page-title {
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 300;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 360px;
+      height: 640px;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 3px #1a1a2e,
+        0 0 0 6px #16213e,
+        0 25px 80px rgba(0,0,0,0.8),
+        0 0 100px rgba(99,102,241,0.15);
+    }
+
+    .video-container {
+      position: relative;
+      width: 360px;
+      height: 640px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* ===== SCENES ===== */
+    .scene {
+      position: absolute;
+      top: 0; left: 0;
+      width: 360px;
+      height: 640px;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .scene.active { opacity: 1; }
+
+    /* Background Image */
+    .scene-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 360px;
+      height: 640px;
+      overflow: hidden;
+    }
+    .scene-bg img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Dark Gradient Overlay */
+    .scene-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(
+        180deg,
+        rgba(0,0,0,0.25) 0%,
+        rgba(0,0,0,0.1) 30%,
+        rgba(0,0,0,0.1) 45%,
+        rgba(0,0,0,0.55) 75%,
+        rgba(0,0,0,0.8) 100%
+      );
+      z-index: 1;
+    }
+
+    /* Quote Content */
+    .scene-quote {
+      position: absolute;
+      bottom: 60px; left: 0; right: 0;
+      padding: 0 28px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .quote-mark {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-size: 56px;
+      color: rgba(255,255,255,0.12);
+      line-height: 1;
+      margin-bottom: -8px;
+    }
+
+    .quote-text {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.75;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 1px 4px rgba(0,0,0,0.9);
+      letter-spacing: 0.5px;
+    }
+
+    .quote-divider {
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+      margin: 16px 0;
+    }
+
+    .quote-author {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 3px;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.7);
+    }
+
+    /* Fade animations applied via JS inline styles */
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-container {
+      position: absolute;
+      top: 12px; left: 16px; right: 16px;
+      z-index: 10;
+      display: flex;
+      gap: 4px;
+    }
+    .progress-segment {
+      flex: 1;
+      height: 2.5px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255,255,255,0.85);
+      border-radius: 2px;
+    }
+
+    /* ===== PARTICLES ===== */
+    .particles {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(640px) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-30px) translateX(20px); opacity: 0; }
+    }
+
+    /* ===== PLAY/PAUSE ===== */
+    .play-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 20;
+      width: 56px; height: 56px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .play-overlay.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+    .play-overlay svg { fill: #fff; width: 22px; height: 22px; }
+
+    /* ===== BOTTOM BAR ===== */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 300;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== INFO PANEL ===== */
+    .info-panel {
+      margin-top: 24px;
+      text-align: center;
+      color: rgba(255,255,255,0.35);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .info-panel span { margin: 0 8px; }
+    .controls-hint {
+      margin-top: 10px;
+      color: rgba(255,255,255,0.2);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-title">YouTube Shorts Preview</div>
+
+  <div class="phone-frame">
+    <div class="video-container" id="vc">
+      <div class="progress-container" id="prog"></div>
+      <div class="particles" id="ptcl"></div>
+      <div class="play-overlay" id="po">
+        <svg viewBox="0 0 24 24" id="poIcon"><polygon points="6,4 20,12 6,20"/></svg>
+      </div>
+      <div class="bottom-bar">
+        <span class="timer" id="tmr">00:00 / 00:35</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-panel">
+    <span>1080×1920</span>
+    <span>30 FPS</span>
+    <span>35초</span>
+    <span>9:16</span>
+  </div>
+  <div class="controls-hint">클릭하여 재생 / 일시정지</div>
+
+<script>
+// ─── 📝 명언 데이터 ───
+const QUOTES = [
+  { text: "천 리 길도\n한 걸음부터", author: "노자 (老子)", bg: "images/bg1.png" },
+  { text: "배움에는\n왕도가 없다", author: "유클리드", bg: "images/bg2.png" },
+  { text: "오늘 할 수 있는 일을\n내일로 미루지 마라", author: "벤자민 프랭클린", bg: "images/bg3.png" },
+  { text: "실패는\n성공의 어머니다", author: "토마스 에디슨", bg: "images/bg4.png" },
+  { text: "꿈을 꾸는 것만으로는\n충분하지 않다\n행동하라", author: "월트 디즈니", bg: "images/bg5.png" },
+];
+
+const TOTAL_SEC = 35;
+const SCENE_SEC = TOTAL_SEC / QUOTES.length; // 7s each
+
+// ─── Build DOM ───
+const vc = document.getElementById('vc');
+const prog = document.getElementById('prog');
+const tmr = document.getElementById('tmr');
+const po = document.getElementById('po');
+const poIcon = document.getElementById('poIcon');
+
+// Build scenes
+const sceneEls = [];
+QUOTES.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'scene';
+  if (i === 0) d.classList.add('active');
+  d.innerHTML = `
+    <div class="scene-bg"><img src="${q.bg}" alt=""></div>
+    <div class="scene-overlay"></div>
+    <div class="scene-quote">
+      <div class="quote-mark">"</div>
+      <div class="quote-text">${q.text.replace(/\n/g,'<br>')}</div>
+      <div class="quote-divider"></div>
+      <div class="quote-author">— ${q.author}</div>
+    </div>`;
+  vc.insertBefore(d, document.getElementById('ptcl'));
+  sceneEls.push(d);
+});
+
+// Build progress segments
+const fills = [];
+QUOTES.forEach(() => {
+  const s = document.createElement('div');
+  s.className = 'progress-segment';
+  const f = document.createElement('div');
+  f.className = 'progress-fill';
+  s.appendChild(f);
+  prog.appendChild(s);
+  fills.push(f);
+});
+
+// Build particles
+const ptcl = document.getElementById('ptcl');
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const sz = 1.5 + Math.random() * 1.5;
+  p.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${9+Math.random()*10}s;animation-delay:${Math.random()*8}s;`;
+  ptcl.appendChild(p);
+}
+
+// ─── Animation State ───
+let curScene = 0, elapsed = 0, playing = true, lastT = performance.now();
+
+function applyTextAnim(scene, progress) {
+  const mark = scene.querySelector('.quote-mark');
+  const text = scene.querySelector('.quote-text');
+  const div  = scene.querySelector('.quote-divider');
+  const auth = scene.querySelector('.quote-author');
+  
+  // fade-in from 0..0.3 of scene, fade-out from 0.85..1.0
+  const fadeIn  = Math.min(progress / 0.25, 1);
+  const fadeOut = progress > 0.82 ? Math.max(1 - (progress - 0.82) / 0.18, 0) : 1;
+  const alpha   = Math.min(fadeIn, fadeOut);
+  const slideIn = (1 - fadeIn) * 25;
+  const slideOut = progress > 0.82 ? -((progress - 0.82) / 0.18) * 15 : 0;
+  const slide = slideIn + slideOut;
+
+  // Staggered delays
+  const d1 = Math.min(Math.max((progress - 0.0) / 0.2, 0), 1);
+  const d2 = Math.min(Math.max((progress - 0.05) / 0.2, 0), 1);
+  const d3 = Math.min(Math.max((progress - 0.12) / 0.2, 0), 1);
+  const d4 = Math.min(Math.max((progress - 0.18) / 0.2, 0), 1);
+
+  const fo = fadeOut;
+  
+  if (mark) { mark.style.opacity = d1 * fo; mark.style.transform = `translateY(${(1-d1)*20 + slideOut}px)`; }
+  if (text) { text.style.opacity = d2 * fo; text.style.transform = `translateY(${(1-d2)*30 + slideOut}px)`; }
+  if (div)  { div.style.opacity  = d3 * fo; div.style.transform  = `translateY(${(1-d3)*15 + slideOut}px)`; }
+  if (auth) { auth.style.opacity = d4 * fo; auth.style.transform = `translateY(${(1-d4)*20 + slideOut}px)`; }
+}
+
+function applyKenBurns(scene, progress, idx) {
+  const img = scene.querySelector('.scene-bg img');
+  if (!img) return;
+  // Different movement patterns per scene
+  const patterns = [
+    { s0: 1.0, s1: 1.15, tx0: 0, ty0: 0, tx1: -2, ty1: -3 },
+    { s0: 1.1, s1: 1.0,  tx0: -3, ty0: 0, tx1: 2,  ty1: -2 },
+    { s0: 1.0, s1: 1.12, tx0: 2,  ty0: 2, tx1: -1, ty1: -2 },
+    { s0: 1.15,s1: 1.05, tx0: 0,  ty0:-3, tx1: 2,  ty1: 1  },
+    { s0: 1.05,s1: 1.18, tx0:-2,  ty0: 2, tx1: 1,  ty1: -1 },
+  ];
+  const p = patterns[idx % patterns.length];
+  const t = progress;
+  const sc = p.s0 + (p.s1 - p.s0) * t;
+  const tx = p.tx0 + (p.tx1 - p.tx0) * t;
+  const ty = p.ty0 + (p.ty1 - p.ty0) * t;
+  img.style.transform = `scale(${sc}) translate(${tx}%, ${ty}%)`;
+}
+
+function loop(now) {
+  if (playing) {
+    const dt = (now - lastT) / 1000;
+    elapsed += dt;
+    if (elapsed >= TOTAL_SEC) elapsed = 0;
+  }
+  lastT = now;
+
+  const si = Math.min(Math.floor(elapsed / SCENE_SEC), QUOTES.length - 1);
+  const sp = (elapsed - si * SCENE_SEC) / SCENE_SEC; // 0..1
+
+  // Switch scene
+  if (si !== curScene) {
+    sceneEls[curScene].classList.remove('active');
+    sceneEls[si].classList.add('active');
+    curScene = si;
+  }
+
+  // Animate current scene
+  applyTextAnim(sceneEls[si], sp);
+  applyKenBurns(sceneEls[si], sp, si);
+
+  // Progress fills
+  fills.forEach((f, i) => {
+    if (i < si) f.style.width = '100%';
+    else if (i === si) f.style.width = (sp * 100) + '%';
+    else f.style.width = '0%';
+  });
+
+  // Timer
+  const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const s = String(Math.floor(elapsed % 60)).padStart(2, '0');
+  tmr.textContent = `${m}:${s} / 00:35`;
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+
+// Play/Pause
+vc.addEventListener('click', () => {
+  playing = !playing;
+  poIcon.innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    : '<polygon points="6,4 20,12 6,20"/>';
+  po.classList.add('show');
+  setTimeout(() => po.classList.remove('show'), 500);
+});
+</script>
+</body>
+</html>

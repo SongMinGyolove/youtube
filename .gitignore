@@ -1,0 +1,11 @@
+node_modules/
+client_secrets.json
+token.json
+.DS_Store
+Thumbs.db
+*.mp4
+*.webm
+*.mov
+out/
+dist/
+.remotion/
